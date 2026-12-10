@@ -129,6 +129,15 @@ impl AssistReminders {
     }
 }
 
+/// One award a user already holds that matched a free-text/abbreviation query — see
+/// [`AssistVerdict::HasRecord`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AwardLookupHit {
+    pub category: String,
+    pub base_name: String,
+    pub cell: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AssistVerdict {
     Approve {
@@ -146,6 +155,18 @@ pub enum AssistVerdict {
     AlreadyHas {
         award: AssistAward,
         cell: String,
+    },
+    /// Deployment-logging quick check: the user already holds an award matching the typed
+    /// abbreviation or name fragment (e.g. `CIB`, `CSIB`, "ranger"). Read-only — no grant plan,
+    /// since this isn't a master-badge upgrade request.
+    HasRecord {
+        query: String,
+        matches: Vec<AwardLookupHit>,
+    },
+    /// Deployment-logging quick check: no award held by the user matched the query — safe to
+    /// log/add it for this deployment.
+    NoRecord {
+        query: String,
     },
     Unknown {
         query: String,
@@ -211,8 +232,25 @@ impl AssistVerdict {
                 "ALREADY HAS @{username} → {}\nCurrent cell: {cell}\nNo sheet write needed.",
                 award.display_name()
             ),
+            Self::HasRecord { query, matches } => {
+                let mut lines = vec![format!("HAS RECORD @{username} → {query}")];
+                for hit in matches {
+                    lines.push(format!(
+                        "  • {} ({}) — cell: {}",
+                        hit.base_name,
+                        category_label(&hit.category),
+                        hit.cell
+                    ));
+                }
+                lines.push(String::new());
+                lines.push("No sheet write needed.".to_string());
+                lines.join("\n")
+            }
+            Self::NoRecord { query } => format!(
+                "NO RECORD @{username} → {query}\nNot found among current Badges / Ribbons / Foreign Awards.\nSafe to log/add it for this deployment."
+            ),
             Self::Unknown { query } => format!(
-                "Unknown award request {query:?}.\nKnown: MCAB, MCIB, MCMB (Master CAB/CIB/CMB)."
+                "Unknown award request {query:?}.\nKnown: MCAB, MCIB, MCMB (Master CAB/CIB/CMB) — or type any other award abbreviation/name to check if the user already has it."
             ),
         }
     }
@@ -316,15 +354,84 @@ fn is_grantable_combat(award: &Award, rule: &MasterCombatRule) -> bool {
 }
 
 /// Check eligibility for a clerk assist request against the user's awards.
+///
+/// `MCAB`/`MCIB`/`MCMB` run the master-combat-badge eligibility flow below. Any other query
+/// (e.g. `CIB`, `CAB`, `CMB`, `CSIB`, or a partial award name) instead runs a deployment-logging
+/// quick check: does this user already hold an award matching that abbreviation/name?
 pub fn check_assist(username: &str, awards: &[Award], query: &str) -> AssistVerdict {
-    let Some(award) = parse_assist_award(query) else {
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
         return AssistVerdict::Unknown {
-            query: query.trim().to_string(),
+            query: trimmed.to_string(),
         };
-    };
-    let reminders = AssistReminders::for_award(award);
-    let display_user = username.trim().trim_start_matches('@');
-    check_master_combat(display_user, awards, award.rule(), reminders)
+    }
+    if let Some(award) = parse_assist_award(trimmed) {
+        let reminders = AssistReminders::for_award(award);
+        let display_user = username.trim().trim_start_matches('@');
+        return check_master_combat(display_user, awards, award.rule(), reminders);
+    }
+    check_has_award(awards, trimmed)
+}
+
+/// Map an award's `category` key (`"badges"` / `"ribbons"` / `"foreign"`) to its display label,
+/// matching the lookup `match_catalog_entries` already does in `parse.rs`.
+fn category_label(category: &str) -> String {
+    crate::meta::CATEGORY_LABELS
+        .iter()
+        .find(|(key, _)| *key == category)
+        .map(|(_, label)| label.to_string())
+        .unwrap_or_else(|| category.to_string())
+}
+
+/// Initials of each word in an award name — `"Combat Infantryman Badge"` → `"CIB"`,
+/// `"Combat Service Identification Badge"` → `"CSIB"`, `"Expert Field Medical Badge"` →
+/// `"EFMB"`. The same convention the award names themselves already follow.
+fn acronym(name: &str) -> String {
+    name.split(|c: char| c.is_whitespace() || c == '-' || c == '/')
+        .filter_map(|word| word.chars().find(|c| c.is_ascii_alphabetic()))
+        .map(|c| c.to_ascii_uppercase())
+        .collect()
+}
+
+/// Deployment-logging quick check: does the user already hold an award matching `query`, by
+/// acronym (`CIB`) or by a name fragment (`"ranger"`)? Read-only.
+fn check_has_award(awards: &[Award], query: &str) -> AssistVerdict {
+    let norm_query: String = query
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    let query_lower = query.to_ascii_lowercase();
+
+    let mut seen = std::collections::HashSet::new();
+    let mut matches = Vec::new();
+    for a in awards {
+        let is_match = (!norm_query.is_empty() && acronym(&a.base_name) == norm_query)
+            || (query_lower.len() >= 3 && a.base_name.to_ascii_lowercase().contains(&query_lower));
+        if !is_match {
+            continue;
+        }
+        let key = (a.category.clone(), a.base_name.clone());
+        if !seen.insert(key) {
+            continue;
+        }
+        matches.push(AwardLookupHit {
+            category: a.category.clone(),
+            base_name: a.base_name.clone(),
+            cell: a.cell.clone(),
+        });
+    }
+
+    if matches.is_empty() {
+        AssistVerdict::NoRecord {
+            query: query.to_string(),
+        }
+    } else {
+        AssistVerdict::HasRecord {
+            query: query.to_string(),
+            matches,
+        }
+    }
 }
 
 /// Prefer the casing already on the sheet cell; fall back to the typed username.
@@ -659,6 +766,64 @@ mod tests {
             "alice"
         )
         .is_none());
+    }
+
+    #[test]
+    fn has_record_matches_by_acronym() {
+        let awards = vec![award(
+            "Combat Infantryman Badge",
+            "Combat Infantryman Badge",
+            "alice",
+        )];
+        let v = check_assist("alice", &awards, "CIB");
+        match v {
+            AssistVerdict::HasRecord { matches, .. } => {
+                assert_eq!(matches.len(), 1);
+                assert_eq!(matches[0].base_name, "Combat Infantryman Badge");
+                assert_eq!(matches[0].cell, "alice");
+            }
+            other => panic!("expected HasRecord, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn has_record_matches_csib_regardless_of_unit_suffix() {
+        let awards = vec![award(
+            "Combat Service Identification Badge",
+            "Combat Service Identification Badge",
+            "alice - 75th CSIB",
+        )];
+        assert!(matches!(
+            check_assist("alice", &awards, "csib"),
+            AssistVerdict::HasRecord { .. }
+        ));
+    }
+
+    #[test]
+    fn no_record_when_award_is_missing() {
+        let awards = vec![award("Combat Action Badge", "Combat Action Badge", "alice")];
+        let v = check_assist("alice", &awards, "CIB");
+        assert!(
+            matches!(v, AssistVerdict::NoRecord { .. }),
+            "expected NoRecord, got {v:?}"
+        );
+    }
+
+    #[test]
+    fn has_record_falls_back_to_name_substring() {
+        let awards = vec![award("Ranger Tab", "Ranger Tab", "alice")];
+        assert!(matches!(
+            check_assist("alice", &awards, "ranger"),
+            AssistVerdict::HasRecord { .. }
+        ));
+    }
+
+    #[test]
+    fn empty_query_is_unknown_not_no_record() {
+        assert!(matches!(
+            check_assist("alice", &[], "   "),
+            AssistVerdict::Unknown { .. }
+        ));
     }
 
     #[test]

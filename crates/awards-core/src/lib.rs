@@ -15,7 +15,7 @@ pub use audit::{
 };
 pub use eligibility::{
     check_assist, find_grant_target, parse_assist_award, AssistAward, AssistReminders,
-    AssistVerdict, GrantPlan,
+    AssistVerdict, AwardLookupHit, GrantPlan,
 };
 pub use format::{
     attach_cjs, cjs_phrase, expand_badge_abbrev, extract_cjs, format_award_name,

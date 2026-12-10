@@ -23,7 +23,7 @@ crossterm = "0.29"
 csv = "1"
 dirs = "6"
 getrandom = "0.2"
-jsonwebtoken = { version = "11", default-features = false, features = ["use_pem", "rust_crypto"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["use_pem", "rust_crypto"] }
 open = "5"
 ratatui = "0.30"
 regex = "1"
