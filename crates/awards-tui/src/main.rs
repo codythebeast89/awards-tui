@@ -310,9 +310,9 @@ fn cmd_check(username: &str, award_query: &str) -> anyhow::Result<ExitCode> {
         AssistVerdict::Approve { .. } => ExitCode::SUCCESS,
         AssistVerdict::AlreadyHas { .. } => ExitCode::SUCCESS,
         AssistVerdict::HasRecord { .. } => ExitCode::SUCCESS,
-        AssistVerdict::Deny { .. } | AssistVerdict::NoRecord { .. } | AssistVerdict::Unknown { .. } => {
-            ExitCode::from(1)
-        }
+        AssistVerdict::Deny { .. }
+        | AssistVerdict::NoRecord { .. }
+        | AssistVerdict::Unknown { .. } => ExitCode::from(1),
     })
 }
 
@@ -343,9 +343,9 @@ fn cmd_grant(username: &str, award_query: &str) -> anyhow::Result<ExitCode> {
         }
         AssistVerdict::AlreadyHas { .. } => Ok(ExitCode::SUCCESS),
         AssistVerdict::HasRecord { .. } => Ok(ExitCode::SUCCESS),
-        AssistVerdict::Deny { .. } | AssistVerdict::NoRecord { .. } | AssistVerdict::Unknown { .. } => {
-            Ok(ExitCode::from(1))
-        }
+        AssistVerdict::Deny { .. }
+        | AssistVerdict::NoRecord { .. }
+        | AssistVerdict::Unknown { .. } => Ok(ExitCode::from(1)),
     }
 }
 

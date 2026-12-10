@@ -801,11 +801,7 @@ mod tests {
 
     #[test]
     fn no_record_when_award_is_missing() {
-        let awards = vec![award(
-            "Combat Action Badge",
-            "Combat Action Badge",
-            "alice",
-        )];
+        let awards = vec![award("Combat Action Badge", "Combat Action Badge", "alice")];
         let v = check_assist("alice", &awards, "CIB");
         assert!(
             matches!(v, AssistVerdict::NoRecord { .. }),
