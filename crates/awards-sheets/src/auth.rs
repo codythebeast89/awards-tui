@@ -3,13 +3,23 @@
 //! Prefers a service account JSON; otherwise OAuth desktop flow with
 //! `credentials.json` + cached `token.json` (same layout as the Python tool).
 
-use chrono::{DateTime, Duration, Utc};
 use jsonwebtoken::{encode, Algorithm, EncodingKey, Header};
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
+use time::format_description::well_known::Rfc3339;
+use time::macros::format_description;
+use time::{Duration, OffsetDateTime, PrimitiveDateTime};
+
+/// `2026-08-14T12:00:00Z`, no fractional seconds. Used both to parse a non-RFC3339-fractional
+/// expiry and to format the expiry this crate itself writes back after a token refresh.
+const PLAIN_UTC: &[time::format_description::BorrowedFormatItem] =
+    format_description!("[year]-[month]-[day]T[hour]:[minute]:[second]Z");
+/// `2026-08-14T12:00:00.123456Z` — google-auth's fractional-second variant.
+const FRACTIONAL_UTC: &[time::format_description::BorrowedFormatItem] =
+    format_description!("[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond]Z");
 
 pub const SCOPES: &[&str] = &[
     "https://www.googleapis.com/auth/spreadsheets",
@@ -192,11 +202,11 @@ impl AuthorizedUser {
             return false;
         };
         // google-auth writes "2026-08-14T12:00:00Z" or with fractional seconds
-        let parsed = DateTime::parse_from_rfc3339(expiry)
-            .or_else(|_| DateTime::parse_from_str(expiry, "%Y-%m-%dT%H:%M:%S%.fZ"))
-            .or_else(|_| DateTime::parse_from_str(expiry, "%Y-%m-%dT%H:%M:%SZ"));
+        let parsed = OffsetDateTime::parse(expiry, &Rfc3339)
+            .or_else(|_| PrimitiveDateTime::parse(expiry, FRACTIONAL_UTC).map(|dt| dt.assume_utc()))
+            .or_else(|_| PrimitiveDateTime::parse(expiry, PLAIN_UTC).map(|dt| dt.assume_utc()));
         match parsed {
-            Ok(dt) => Utc::now() >= dt.with_timezone(&Utc) - Duration::seconds(60),
+            Ok(dt) => OffsetDateTime::now_utc() >= dt - Duration::seconds(60),
             Err(_) => false,
         }
     }
@@ -291,8 +301,12 @@ fn apply_token_response(tok: &mut AuthorizedUser, resp: TokenResponse) {
         tok.refresh_token = Some(refresh);
     }
     if let Some(secs) = resp.expires_in {
-        let expiry = Utc::now() + Duration::seconds(secs);
-        tok.expiry = Some(expiry.format("%Y-%m-%dT%H:%M:%SZ").to_string());
+        let expiry = OffsetDateTime::now_utc() + Duration::seconds(secs);
+        tok.expiry = Some(
+            expiry
+                .format(PLAIN_UTC)
+                .expect("static format description is always valid"),
+        );
     }
     if let Some(scope) = resp.scope {
         tok.scopes = scope.split_whitespace().map(str::to_string).collect();
@@ -355,7 +369,7 @@ fn access_token_from_service_account(path: &Path) -> Result<String, AuthError> {
     warn_if_insecure_secret_file(path);
     let text = std::fs::read_to_string(path)?;
     let sa: ServiceAccountFile = serde_json::from_str(&text)?;
-    let now = Utc::now().timestamp();
+    let now = OffsetDateTime::now_utc().unix_timestamp();
     let claims = SaClaims {
         iss: sa.client_email.clone(),
         scope: SCOPES.join(" "),
@@ -543,7 +557,7 @@ fn oauth_state() -> String {
     // Extremely unlikely; keep login usable if the OS RNG is unavailable.
     format!(
         "{:x}-{:x}",
-        Utc::now().timestamp_nanos_opt().unwrap_or(0),
+        OffsetDateTime::now_utc().unix_timestamp_nanos(),
         std::process::id()
     )
 }

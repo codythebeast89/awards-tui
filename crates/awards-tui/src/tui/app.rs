@@ -1,4 +1,5 @@
 use crate::config::AppConfig;
+use crate::timefmt;
 use awards_core::{
     awards_excluding_duplicate_rows, check_assist, col_to_index, collect_sheet_audit,
     extract_paste_fields, extract_username_display, find_duplicates_for_user, find_grant_target,
@@ -12,7 +13,6 @@ use awards_sheets::{
     add_award_to_user, auth_status, award_with_live_row, build_awards_data, project_root,
     remove_award, rename_username, update_award_cell, EditResult, SheetsApi,
 };
-use chrono::Utc;
 use crossterm::event::{Event as CrosstermEvent, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::widgets::ListState;
 use std::fs;
@@ -668,7 +668,7 @@ impl App {
         self.loading = false;
         match result {
             Ok(data) => {
-                let synced = Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();
+                let synced = timefmt::now_display();
                 let user_count = data.index.len();
                 self.data = Some(data);
                 self.synced_at = Some(synced);
@@ -882,7 +882,7 @@ impl App {
         };
         let report = collect_sheet_audit(&data);
         let findings = flatten_audit_findings(&report);
-        let generated = Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();
+        let generated = timefmt::now_display();
         let body = format_audit_report(&report, &generated);
         self.modal = Some(Modal::Audit(AuditModal::new(path, &body, findings)));
     }
@@ -2119,9 +2119,9 @@ fn run_audit_worker(data: Option<AwardsData>) -> Result<AuditOutcome, String> {
     };
     let report = collect_sheet_audit(&data);
     let findings = flatten_audit_findings(&report);
-    let generated = Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();
+    let generated = timefmt::now_display();
     let body = format_audit_report(&report, &generated);
-    let stamp = Utc::now().format("%Y-%m-%d_%H%M%S");
+    let stamp = timefmt::now_file_stamp();
     let dest = project_root()
         .join("audits")
         .join(format!("audit-{stamp}.txt"));
