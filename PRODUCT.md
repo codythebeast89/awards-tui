@@ -26,7 +26,7 @@ The sheet is the source of truth; this tool is the clerk's **single view and edi
 
 - A **Discord queue**: proof is handled and forwarded there; award issuing happens in the TUI from forwarded requests.
 - Clerks paste raw Discord text (e.g. `ROBLOX Username: ...` / `Badge Requested: ...`) into a **Paste** buffer; the tool extracts a username and a confidently-matched award and pre-fills the Add flow.
-- **Clerk Assist** checks eligibility for master combat badges (MCAB ← ESB+CAB, MCIB ← EIB+CIB, MCMB ← EFMB+CMB) and grants them with a single Enter.
+- **Clerk Assist** checks eligibility for master combat badges (MCAB ← ESB+CAB, MCIB ← EIB+CIB, MCMB ← EFMB+CMB) and grants them with a single Enter. Any other typed abbreviation or name fragment (CIB, CAB, CMB, CSIB, ...) instead runs a read-only "does this user already have it" check, for logging deployment awards against a user's existing (often long) award list.
 - **Audit** produces a grouped findings list and a plain-text report, with one-key jumps into the matching fix (Delete / Edit / Rename).
 - Reads use the public CSV export (no credentials); writes require OAuth or a service account shared on the sheet.
 
@@ -34,7 +34,7 @@ The sheet is the source of truth; this tool is the clerk's **single view and edi
 
 - Look up a user's awards across Badges / Ribbons / Foreign Awards tabs.
 - Add, edit, delete, and rename awards; delete shifts columns up so no blank hole is left.
-- Discord-paste quick-add; Clerk Assist eligibility checks and grants.
+- Discord-paste quick-add; Clerk Assist eligibility checks and grants; Clerk Assist read-only "has award" lookup by abbreviation.
 - Audit with grouped findings and fix-jump navigation.
 - Award cells are written as `Username`, `Username x2`, or `Username - detail`.
 - Sheet row numbers carry CSV→live offsets (Badges +6, Ribbons +8, Foreign +7).

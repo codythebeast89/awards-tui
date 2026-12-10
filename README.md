@@ -149,7 +149,7 @@ awards-tui --auth-status
 
 - Lookups use the public CSV export (no credentials required).
 - Add/edit/delete/rename use the Sheets API and require OAuth or a service account.
-- **Clerk Assist** (`--check` / `--grant`, or Actions → Assist / `c`): eligibility for master combat badges (**MCAB**←ESB+CAB, **MCIB**←EIB+CIB, **MCMB**←EFMB+CMB). Prints Discord reminders; `--grant` / Enter writes the sheet. You still forward/deny in Discord yourself.
+- **Clerk Assist** (`--check` / `--grant`, or Actions → Assist / `c`): eligibility for master combat badges (**MCAB**←ESB+CAB, **MCIB**←EIB+CIB, **MCMB**←EFMB+CMB). Prints Discord reminders; `--grant` / Enter writes the sheet. You still forward/deny in Discord yourself. Typing any other abbreviation or name fragment (e.g. **CIB**, **CAB**, **CMB**, **CSIB**, "ranger") instead runs a read-only lookup: it reports whether the user already holds a matching award, so you can log deployments (CIB/CAB/CMB, any earned CSIB, etc.) without hunting through someone's full award list by eye.
 - **Rename** rewrites every cell for a user (`OldName --rename NewName` or Actions → Rename / `n`), keeping suffixes like `x2` and `- detail`. The new name must be a bare Roblox username. Overlapping columns on the live sheet are refused.
 - Delete clears the award cell and **shifts that column up** so no blank hole is left.
 - Award cells are written like `Username`, `Username x2`, or `Username - detail`.

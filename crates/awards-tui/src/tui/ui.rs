@@ -807,7 +807,7 @@ fn render_assist_modal(
                 .split(inner);
             frame.render_widget(
                 Paragraph::new(format!("User @{}
-Requested award (e.g. MCAB)", assist.username))
+MCAB/MCIB/MCMB grant · others (CIB, CSIB...) just check", assist.username))
                     .style(Style::default().fg(theme.muted).bg(theme.panel_alt)),
                 chunks[0],
             );

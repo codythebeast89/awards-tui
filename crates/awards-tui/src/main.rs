@@ -61,7 +61,9 @@ struct Cli {
     #[arg(long, value_name = "NEW")]
     rename: Option<String>,
 
-    /// Clerk assist: check eligibility for AWARD (MCAB / MCIB / MCMB). Read-only.
+    /// Clerk assist: check eligibility for AWARD (MCAB / MCIB / MCMB), or for any other
+    /// award abbreviation/name (e.g. CIB, CAB, CMB, CSIB) report whether the user already
+    /// has it. Read-only.
     #[arg(long, value_name = "AWARD")]
     check: Option<String>,
 
@@ -316,7 +318,10 @@ fn cmd_check(username: &str, award_query: &str) -> anyhow::Result<ExitCode> {
     Ok(match &verdict {
         AssistVerdict::Approve { .. } => ExitCode::SUCCESS,
         AssistVerdict::AlreadyHas { .. } => ExitCode::SUCCESS,
-        AssistVerdict::Deny { .. } | AssistVerdict::Unknown { .. } => ExitCode::from(1),
+        AssistVerdict::HasRecord { .. } => ExitCode::SUCCESS,
+        AssistVerdict::Deny { .. } | AssistVerdict::NoRecord { .. } | AssistVerdict::Unknown { .. } => {
+            ExitCode::from(1)
+        }
     })
 }
 
@@ -343,7 +348,10 @@ fn cmd_grant(username: &str, award_query: &str) -> anyhow::Result<ExitCode> {
             })
         }
         AssistVerdict::AlreadyHas { .. } => Ok(ExitCode::SUCCESS),
-        AssistVerdict::Deny { .. } | AssistVerdict::Unknown { .. } => Ok(ExitCode::from(1)),
+        AssistVerdict::HasRecord { .. } => Ok(ExitCode::SUCCESS),
+        AssistVerdict::Deny { .. } | AssistVerdict::NoRecord { .. } | AssistVerdict::Unknown { .. } => {
+            Ok(ExitCode::from(1))
+        }
     }
 }
 
