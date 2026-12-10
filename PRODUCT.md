@@ -4,7 +4,7 @@
 
 ## Platform
 
-`desktop` — a terminal TUI (`awards-tui`, ratatui/crossterm). No web surface, no GUI.
+`desktop` — a terminal TUI (`awards-tui`, ratatui/crossterm). No GUI, no web surface.
 
 ## Stack
 
@@ -44,7 +44,7 @@ The sheet is the source of truth; this tool is the clerk's **single view and edi
 
 - Name: **FORSCom Decorations Database** (also "Awards TUI").
 - Voice: direct, tool-like, no-nonsense — a clerk's utility, not a marketing product.
-- The TUI's palette is configurable and is the product's one committed visual surface.
+- The TUI's palette is independently configurable per-clerk via `awards-tui.toml`.
 
 ## Evidence on Hand
 
@@ -57,8 +57,7 @@ The sheet is the source of truth; this tool is the clerk's **single view and edi
 - **One lookup, everything visible.** A username typed once should reveal every award that user holds, without hunting.
 - **Every write goes through the clerk's own credentials.** OAuth gates are not optional theater; they are the mechanism.
 - **Proof stays with the clerk.** The tool parses pasted text and pre-fills flows; it never fetches, opens, or processes whatever the pasted text names as proof.
-- **Evolve, don't freeze.** The visual identity is committed and inherited, not sacred and untouchable — it can be evolved deliberately.
 
 ## Accessibility & Inclusion
 
-No accessibility standard has been formally adopted for this product. The TUI is keyboard-driven by nature; it should avoid conveying state by color alone.
+No accessibility standard has been formally adopted for this product. The TUI is keyboard-driven by nature; interactive elements should remain reachable by keyboard and avoid conveying state by color alone.

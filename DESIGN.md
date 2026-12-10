@@ -1,6 +1,6 @@
 ---
 name: FORSCom Decorations Database
-description: A clerk's single lookup-and-edit surface over the QMC Decoration Database sheet, shipped as a native Rust TUI.
+description: A clerk's single lookup-and-edit surface over the QMC Decoration Database sheet, shipped as a keyboard-driven Rust TUI.
 colors:
   tui-bg: "#0C0C0F"
   tui-panel: "#10101B"
@@ -19,11 +19,7 @@ colors:
 
 ## Overview
 
-**Creative North Star: "The Clerk's Tool"**
-
-This product ships as one native Rust binary — a keyboard-driven TUI — over one data model and one purpose. It is a clerk's utility — dense, dark, keyboard-first, with color used only to carry meaning (category identity, enabled vs. disabled, duplicate/error signal) rather than for decoration. The surface uses no gradients, imagery, or illustration; there is no visual system to speak of beyond flat color, type weight, and spacing.
-
-**Confirmed anti-references:** no real military insignia or unit imagery.
+This product ships as one native Rust binary — a keyboard-driven TUI.
 
 **Key Characteristics:**
 - One native surface, one palette, a no-nonsense voice.
@@ -33,7 +29,9 @@ This product ships as one native Rust binary — a keyboard-driven TUI — over 
 
 ## Colors
 
-One palette, sourced from `crates/awards-tui/src/config.rs::Theme::default()`; every value below is independently overridable per-key via an optional `awards-tui.toml` (`[theme]` table, `#RRGGBB` strings) or `$AWARDS_TUI_CONFIG` — a clerk can retint their own terminal.
+### TUI (`awards-tui`) — near-black with a muted violet accent, user-overridable
+
+Defaults live in `crates/awards-tui/src/config.rs::Theme::default()`; every value below is independently overridable per-key via an optional `awards-tui.toml` (`[theme]` table, `#RRGGBB` strings) or `$AWARDS_TUI_CONFIG` — a clerk can retint their own terminal.
 
 - **Near-Black** (`tui-bg`, `#0C0C0F`): the outermost background, painted behind every panel.
 - **Panel** (`tui-panel`, `#10101B`): the status/help-bar surface.
@@ -59,7 +57,7 @@ One palette, sourced from `crates/awards-tui/src/config.rs::Theme::default()`; e
 
 No custom typeface is loaded. The TUI renders in whatever monospace font the clerk's own terminal emulator is configured with — `ratatui` draws cells, not glyphs, so there is no font selection in this codebase at all. Emphasis is carried entirely by `Modifier::BOLD` plus the accent/muted color pairing (`tui-accent` for selected/active rows and field labels, `tui-text-muted` for secondary text) — never by size, since terminal cells are fixed-size.
 
-**The No-Custom-Font Rule.** Do not introduce a bundled font without a deliberate typography decision recorded here first; today's "typography" is entirely size and weight, not face.
+**The No-Custom-Font Rule.** Do not introduce a bundled font without a deliberate typography decision recorded here first.
 
 ## Layout
 
@@ -69,13 +67,15 @@ Full-terminal, keyboard-only, no mouse-driven layout. The main screen splits ver
 
 ## Elevation & Depth
 
-Flat by design — depth is conveyed by tonal layering, never shadows. No `ratatui` shadow primitives are used. Depth is rendered in terminal terms: `tui-bg` (outer) → `tui-panel` (chrome) → `tui-panel-alt` (boxed content) → `tui-input-bg` (active fields, deepest/warmest) — with a `Borders::ALL` box, not a shadow, marking every raised region.
+Flat by design — depth is conveyed by tonal layering, never shadows. No `ratatui` shadow primitives are used anywhere in the crate.
+
+`tui-bg` (outer) → `tui-panel` (chrome) → `tui-panel-alt` (boxed content) → `tui-input-bg` (active fields, deepest/warmest) — with a `Borders::ALL` box, not a shadow, marking every raised region.
 
 **The Flat-By-Default Rule.** Depth is a background-color step plus a border, never a drop shadow.
 
 ## Shapes
 
-No corner-radius or border-thickness vocabulary worth documenting as a design decision: `ratatui`'s terminal cells have no concept of rounded corners at all — every box is a plain rectangular `Borders::ALL` frame, 1 cell thick. This is a genuine "no shape language" answer, not a gap in the extraction.
+No corner-radius or border-thickness vocabulary worth documenting as a design decision: `ratatui`'s terminal cells have no concept of rounded corners at all — every TUI box is a plain rectangular `Borders::ALL` frame, 1 cell thick. This is a genuine "no shape language" answer, not a gap in the extraction.
 
 ## Components
 
@@ -109,5 +109,4 @@ Help/hint text renders in `tui-text-muted`, separated from adjacent items by a `
 ### Don't:
 - **Don't** introduce a second accent hue. The TUI has exactly one (muted violet). Rarity is what makes the accent register as accent.
 - **Don't** load a custom font without a deliberate typography decision recorded here first.
-- **Don't** use `tui-accent`/`tui-accent-dark` on a static, non-interactive, non-heading element — reserved for selection/active-field state.
-- **Don't** design any real military insignia or unit imagery into the surface.
+- **Don't** use `tui-accent`/`tui-accent-dark` on a static, non-interactive, non-heading element — it is reserved for selection/active-field state.
