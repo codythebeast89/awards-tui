@@ -44,7 +44,6 @@ Mark each finding **Confirmed** (code/CI/live evidence) or **Speculative**.
 - Similar/typo usernames are audit/lookup only — rename must stay exact-match.
 - Delete requires typing `delete`; rename requires typing `rename`.
 - New rename target must be a bare Roblox name (no `x2` / `- detail` suffixes on the *new* name).
-- Python under `legacy/` is archived unless the user asks to change it.
 
 ## Output format
 

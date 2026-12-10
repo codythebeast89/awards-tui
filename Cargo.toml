@@ -4,7 +4,6 @@ members = [
     "crates/awards-core",
     "crates/awards-sheets",
     "crates/awards-tui",
-    "crates/awards-gui",
 ]
 default-members = ["crates/awards-tui"]
 
@@ -36,3 +35,9 @@ strsim = "0.11"
 toml = "0.8"
 tui-input = "0.15"
 urlencoding = "2"
+
+[profile.dev]
+incremental = false
+
+[profile.release]
+incremental = false

@@ -1,6 +1,6 @@
 # Awards TUI
 
-Terminal UI to look up and edit awards in the [Decorations Database](https://docs.google.com/spreadsheets/d/1e_AqHIGrGdfNSgoHt6kLV89E6LADJmlZzhfRAUXo0wY) Google Sheet.
+Terminal UI to look up and edit awards in the [Decorations Database](https://docs.google.com/spreadsheets/d/1e_AqHIGrGdfNSgoHt6kLV89E6LADJmlZzhfRAUXo0wY/edit?gid=1248532695#gid=1248532695) Google Sheet.
 
 Tabs used: **Badges Database**, **Ribbons Database**, **Foreign Awards Database**.
 
@@ -165,10 +165,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for test/clippy expectations and GPG-sign
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
 ```
-
-## Legacy Python
-
-The previous Textual / Python implementation lives under [`legacy/`](legacy/). Prefer the Rust binary; see [legacy/README.md](legacy/README.md) if you still need it.
 
 ## License
 
