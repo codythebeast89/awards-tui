@@ -7,7 +7,6 @@ description = "Google Sheets CSV fetch, OAuth, and write helpers"
 
 [dependencies]
 awards-core = { workspace = true }
-chrono = { workspace = true }
 csv = { workspace = true }
 dirs = { workspace = true }
 getrandom = { workspace = true }
@@ -17,6 +16,7 @@ reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+time = { workspace = true }
 urlencoding = { workspace = true }
 
 [dev-dependencies]

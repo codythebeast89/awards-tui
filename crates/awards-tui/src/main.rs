@@ -6,12 +6,12 @@ use awards_sheets::{
     add_award_to_user, auth_status, build_awards_data, credentials_path, login, project_root,
     remove_award, rename_username, service_account_path, token_path, update_award_cell,
 };
-use chrono::Utc;
 use clap::Parser;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 mod config;
+mod timefmt;
 mod tui;
 
 #[derive(Parser, Debug)]
@@ -105,13 +105,13 @@ fn cmd_audit(out_path: Option<PathBuf>) -> anyhow::Result<ExitCode> {
     eprintln!("Syncing awards from Google Sheets (read-only)…");
     let data = build_awards_data(None)?;
     let report = collect_sheet_audit(&data);
-    let generated = Utc::now().format("%Y-%m-%d %H:%M:%S UTC").to_string();
+    let generated = timefmt::now_display();
     let body = format_audit_report(&report, &generated);
 
     let dest = if let Some(path) = out_path {
         path
     } else {
-        let stamp = Utc::now().format("%Y-%m-%d_%H%M%S");
+        let stamp = timefmt::now_file_stamp();
         project_root()
             .join("audits")
             .join(format!("audit-{stamp}.txt"))

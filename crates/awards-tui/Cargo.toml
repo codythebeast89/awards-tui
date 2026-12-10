@@ -14,12 +14,12 @@ path = "src/main.rs"
 awards-core = { workspace = true }
 awards-sheets = { workspace = true }
 anyhow = { workspace = true }
-chrono = { workspace = true }
 clap = { workspace = true }
 crossterm = { workspace = true }
 dirs = { workspace = true }
 ratatui = { workspace = true }
 serde = { workspace = true }
+time = { workspace = true }
 toml = { workspace = true }
 tui-input = { workspace = true }
 
