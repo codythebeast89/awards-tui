@@ -193,6 +193,50 @@ awards-tui --auth-status
 - Shared config: `award_columns.json`, `credentials.json`, `token.json` (repo cwd, `AWARDS_ROOT`, or `~/.config/awards-tui/`).
 - **Do not commit** `credentials.json`, `token.json`, or `service_account.json`.
 
+## MCP Server (for AI agents)
+
+`crates/awards-mcp` exposes the same lookups and edits as the CLI above over the
+[Model Context Protocol](https://modelcontextprotocol.io) (stdio transport), so an AI
+agent can drive logistics work directly instead of a human typing CLI commands. It's a
+synchronous JSON-RPC-over-stdio implementation with no extra dependencies — no SDK,
+no async runtime — consistent with the rest of this workspace.
+
+```bash
+cargo build --release -p awards-mcp
+# binary: target/release/awards-mcp
+```
+
+It resolves credentials exactly as the CLI/TUI do (`AWARDS_ROOT` → cwd →
+`~/.config/awards-tui/`) and never performs an interactive login — run
+`awards-tui --login` first if write tools are needed. Register the built binary with
+an MCP-aware client, e.g.:
+
+```bash
+claude mcp add awards-tui -- /path/to/awards-tui/target/release/awards-mcp
+```
+
+or in another client's JSON config:
+
+```json
+{
+  "mcpServers": {
+    "awards-tui": {
+      "command": "/path/to/awards-tui/target/release/awards-mcp"
+    }
+  }
+}
+```
+
+**Tools:** `lookup_awards`, `search_award_catalog`, `check_assist`, `audit_report`,
+`list_audit_findings`, `parse_discord_paste`, `auth_status` (all read-only), and
+`add_award`, `edit_award`, `delete_award`, `rename_user`, `grant_assist` (writes).
+
+**Safety:** every write tool requires an explicit `confirm: true` argument. Called
+without it, each returns a dry-run preview of exactly what would change and writes
+nothing — the agent equivalent of the TUI's typed delete/rename confirmation. If no
+usable credential is on disk, a write tool fails immediately rather than opening a
+browser.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for test/clippy expectations and GPG-signed commit setup.

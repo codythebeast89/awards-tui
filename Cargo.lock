@@ -124,6 +124,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "awards-mcp"
+version = "2.4.1"
+dependencies = [
+ "awards-core",
+ "awards-sheets",
+ "serde_json",
+ "time",
+]
+
+[[package]]
 name = "awards-sheets"
 version = "2.4.1"
 dependencies = [

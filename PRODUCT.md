@@ -4,15 +4,15 @@
 
 ## Platform
 
-`desktop` — a terminal TUI (`awards-tui`, ratatui/crossterm). No GUI, no web surface.
+`desktop` — a terminal TUI (`awards-tui`, ratatui/crossterm), plus a stdio MCP server (`awards-mcp`) exposing the same lookups and edits to an AI agent. No GUI, no web surface.
 
 ## Stack
 
-Rust, 2021 edition. Workspace of three crates: `awards-core` (domain + parsing + eligibility), `awards-sheets` (Google Sheets API client), `awards-tui` (CLI + TUI).
+Rust, 2021 edition. Workspace of four crates: `awards-core` (domain + parsing + eligibility), `awards-sheets` (Google Sheets API client), `awards-tui` (CLI + TUI), `awards-mcp` (MCP server for agent access).
 
 ## Users
 
-**Primary: Logistics Clerks**, using the TUI. A team of Clerks, not one person.
+**Primary: Logistics Clerks**, using the TUI. A team of Clerks, not one person. **Secondary: an AI agent acting on a clerk's behalf**, via `awards-mcp` — still gated by that clerk's own OAuth credentials and a required `confirm: true` on every write.
 
 ## Product Purpose
 
@@ -39,6 +39,7 @@ The sheet is the source of truth; this tool is the clerk's **single view and edi
 - Award cells are written as `Username`, `Username x2`, or `Username - detail`.
 - Sheet row numbers carry CSV→live offsets (Badges +6, Ribbons +8, Foreign +7).
 - The TUI theme is user-configurable via an optional TOML file (`bg`, `purple`, `dup`).
+- `awards-mcp` mirrors the CLI's lookups and edits as MCP tools for an AI agent; every write tool requires `confirm: true` or returns a dry-run preview instead of writing, and the server never performs an interactive login.
 
 ## Brand Commitments
 
